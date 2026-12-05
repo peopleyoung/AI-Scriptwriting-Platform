@@ -17,12 +17,14 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "../.venv/bin/python tests/serve_backend.py",
+      command: process.platform === "win32"
+        ? '"..\\.venv\\Scripts\\python.exe" tests/serve_backend.py'
+        : "../.venv/bin/python tests/serve_backend.py",
       url: "http://127.0.0.1:8015/healthz",
       reuseExistingServer: false,
     },
     ...(!production ? [{
-      command: "npm run dev -- --port 5185 --strictPort",
+      command: "npm run dev -- --host 127.0.0.1 --port 5185 --strictPort",
       url: "http://127.0.0.1:5185",
       env: { API_PROXY_TARGET: "http://127.0.0.1:8015" },
       reuseExistingServer: false,

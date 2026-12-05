@@ -17,7 +17,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [initialUser, setInitialUser] = useState<User | null>(null);
   const [modal, setModal] = useState<
-    "create" | "account" | "help" | "admin" | null
+    "create" | "account" | "help" | null
   >(null);
   const [templateId, setTemplateId] = useState<string>();
   const [error, setError] = useState("");
@@ -100,6 +100,7 @@ export default function App() {
     };
   }, [start]);
   const current = works.find((work) => work.id === workId);
+  const canManage = studio?.mode === "live" && studio.user.role === "ADMIN";
   function update(work: Work) {
     setWorks((previous) =>
       previous.map((item) => (item.id === work.id ? work : item)),
@@ -110,6 +111,7 @@ export default function App() {
     history.replaceState(null, "", `#work/${encodeURIComponent(work.id)}`);
   }
   function go(next: Page) {
+    if (next === "admin" && !canManage) return;
     setWorkId(null);
     setPage(next);
     history.replaceState(null, "", location.pathname + location.search);
@@ -169,6 +171,7 @@ export default function App() {
   const headerProps = {
     user: studio.user,
     mode: studio.mode,
+    canManage,
     page: current ? undefined : page,
     onPage: go,
     onAccount: () => {
@@ -201,31 +204,45 @@ export default function App() {
       ) : (
         <>
           <Header {...headerProps} />
-          <Home
-            works={works}
-            templates={studio.templates}
-            invitations={studio.invitations}
-            retentionDays={studio.retentionDays}
-            page={page}
-            onOpen={open}
-            onNew={(id) => {
-              setTemplateId(id);
-              setModal("create");
-            }}
-            onTrash={async (work) => {
-              update(await studio.trash(work.id));
-              notify("作品已移入回收站。");
-            }}
-            onRestore={async (work) => {
-              update(await studio.trash(work.id, true));
-              notify("作品已恢复，可继续创作。");
-            }}
-            onAccept={async (id) => {
-              await studio.acceptInvitation(id);
-              setWorks([...studio.works]);
-              notify("邀请已接受，可以开始协作。");
-            }}
-          />
+          {page === "admin" ? (
+            canManage && (
+              <Admin
+                studio={studio}
+                onBack={() => go("works")}
+                onRefresh={() => setWorks([...studio.works])}
+                onRestored={() => {
+                  setWorkId(null);
+                  history.replaceState(null, "", location.pathname + location.search);
+                }}
+              />
+            )
+          ) : (
+            <Home
+              works={works}
+              templates={studio.templates}
+              invitations={studio.invitations}
+              retentionDays={studio.retentionDays}
+              page={page}
+              onOpen={open}
+              onNew={(id) => {
+                setTemplateId(id);
+                setModal("create");
+              }}
+              onTrash={async (work) => {
+                update(await studio.trash(work.id));
+                notify("作品已移入回收站。");
+              }}
+              onRestore={async (work) => {
+                update(await studio.trash(work.id, true));
+                notify("作品已恢复，可继续创作。");
+              }}
+              onAccept={async (id) => {
+                await studio.acceptInvitation(id);
+                setWorks([...studio.works]);
+                notify("邀请已接受，可以开始协作。");
+              }}
+            />
+          )}
         </>
       )}
       {modal === "create" && (
@@ -239,17 +256,6 @@ export default function App() {
             setModal(null);
             open(work);
             notify("作品已创建，从创作简报开始吧。");
-          }}
-        />
-      )}
-      {modal === "admin" && (
-        <Admin
-          studio={studio}
-          onClose={() => setModal(null)}
-          onRefresh={() => setWorks([...studio.works])}
-          onRestored={() => {
-            setWorkId(null);
-            history.replaceState(null, "", location.pathname + location.search);
           }}
         />
       )}
@@ -308,9 +314,6 @@ export default function App() {
           )}
           {studio.mode === "live" && (
             <>
-              {studio.user.role === "ADMIN" && (
-                <Button onClick={() => setModal("admin")}>平台管理</Button>
-              )}
               {!passwordOpen ? (
                 <Button onClick={() => setPasswordOpen(true)}>
                   修改登录密码

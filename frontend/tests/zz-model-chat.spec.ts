@@ -183,7 +183,6 @@ test('选中正文与整部范围实际发送一致，管理员停用与页面�
   await expect(page.locator('.chat-assistant').last()).toContainText('第一段回复');
   const management = await page.context().newPage();
   await management.goto('/');
-  await management.getByRole('button', { name: '账户设置' }).click();
   await management.getByRole('button', { name: '平台管理', exact: true }).click();
   await management.getByRole('button', { name: '模型配置', exact: true }).click();
   await management.locator('.job-row').filter({ hasText: a.display_name }).getByRole('button', { name: '停用', exact: true }).click();
