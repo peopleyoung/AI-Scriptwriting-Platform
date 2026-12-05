@@ -433,7 +433,6 @@ test("管理员界面配置账号、独立模型、模板和加密备份", async
     .getByLabel("密码", { exact: true })
     .fill("Browser-password-123-changed");
   await page.getByRole("button", { name: "进入创作空间" }).click();
-  await page.getByRole("button", { name: "账户设置" }).click();
   await page.getByRole("button", { name: "平台管理", exact: true }).click();
   await page.getByRole("button", { name: "新建账号管理" }).click();
   await page.getByLabel("登录名").fill("ui-writer");

@@ -46,6 +46,7 @@ export function Header({
   onHelp,
   onTheme,
   dark,
+  canManage,
 }: {
   user: User;
   mode: "demo" | "live";
@@ -55,6 +56,7 @@ export function Header({
   onHelp: () => void;
   onTheme: () => void;
   dark: boolean;
+  canManage: boolean;
 }) {
   return (
     <header className="app-header">
@@ -71,11 +73,21 @@ export function Header({
           <button
             key={key}
             className={page === key ? "active" : ""}
+            aria-current={page === key ? "page" : undefined}
             onClick={() => onPage(key)}
           >
             {label}
           </button>
         ))}
+        {canManage && (
+          <button
+            className={page === "admin" ? "active" : ""}
+            aria-current={page === "admin" ? "page" : undefined}
+            onClick={() => onPage("admin")}
+          >
+            平台管理
+          </button>
+        )}
       </nav>
       <div className="header-tools">
         {mode === "demo" && <span className="demo-badge">示例模式</span>}
@@ -115,7 +127,7 @@ export default function Home({
   templates: Template[];
   invitations: Invitation[];
   retentionDays: number;
-  page: Page;
+  page: Exclude<Page, "admin">;
   onOpen: (work: Work) => void;
   onNew: (templateId?: string) => void;
   onTrash: (work: Work) => Promise<void>;

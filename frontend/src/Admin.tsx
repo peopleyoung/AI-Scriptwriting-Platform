@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, type Studio } from "./studio";
-import { Button, ErrorMessage, Field, Modal, formatDate } from "./ui";
+import { Button, ErrorMessage, Field, formatDate } from "./ui";
 
 type Row = Record<string, unknown> & {
   id: string;
@@ -27,12 +27,12 @@ const paths = {
 
 export default function Admin({
   studio,
-  onClose,
+  onBack,
   onRefresh,
   onRestored,
 }: {
   studio: Studio;
-  onClose: () => void;
+  onBack: () => void;
   onRefresh: () => void;
   onRestored: () => void;
 }) {
@@ -207,18 +207,11 @@ export default function Admin({
     });
   }
   return (
-    <Modal
-      title="平台管理"
-      description="管理账号、模型与模板。作品访问仍受成员权限约束。"
-      wide
-      busy={busy}
-      onClose={onClose}
-      footer={
-        <Button disabled={busy} onClick={onClose}>
-          返回创作
-        </Button>
-      }
-    >
+    <main className="home-page admin-page" aria-label="平台管理" aria-busy={busy}>
+      <div className="page-intro">
+        <h1 className="serif">平台管理</h1>
+        <p>管理账号、模型与模板。作品访问仍受成员权限约束。</p>
+      </div>
       <div className="modal-tabs admin-tabs">
         {Object.entries(names).map(([key, name]) => (
           <button
@@ -508,7 +501,12 @@ export default function Admin({
           </div>
         </div>
       )}
-    </Modal>
+      <footer className="admin-footer">
+        <Button disabled={busy} onClick={onBack}>
+          返回创作
+        </Button>
+      </footer>
+    </main>
   );
 }
 

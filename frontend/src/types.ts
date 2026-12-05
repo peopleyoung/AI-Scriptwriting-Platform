@@ -1,6 +1,6 @@
 export type Stage = "brief" | "characters" | "outline";
 export type MemberRole = "OWNER" | "EDITOR" | "VIEWER";
-export type Page = "works" | "team" | "templates" | "trash";
+export type Page = "works" | "team" | "templates" | "trash" | "admin";
 export interface User {
   id: string;
   username: string;
